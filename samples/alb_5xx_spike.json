@@ -1,0 +1,119 @@
+{
+  "id": "INC-2026-1204-021",
+  "title": "billing-api 5xx spike behind the public ALB",
+  "service": "billing-api",
+  "environment": "prod",
+  "region": "us-east-1",
+  "severity": "SEV-2",
+  "opened_at": "2026-12-04T09:51:18Z",
+  "alert": {
+    "name": "ALB target 5xx",
+    "source": "CloudWatch alarm billing-alb-target-5xx",
+    "summary": "HTTPCode_Target_5XX_Count is 640 in five minutes. The alarm fires at 50. HealthyHostCount is 1 of 4."
+  },
+  "recent_change": "At 09:40 UTC, ECS deployed billing-api 4.8.1. The JVM heap is still -Xmx512m. The release notes mention a new invoice PDF render path.",
+  "notes": "Target group billing-api-tg. HTTPCode_ELB_5XX_Count in the same five minutes is 40, much smaller than the target 5xx count. No WAF block spike.",
+  "metrics": [
+    {
+      "name": "HTTPCode_Target_5XX_Count",
+      "value": 640,
+      "unit": "Count",
+      "timestamp": "2026-12-04T09:50:00Z",
+      "threshold": 50,
+      "note": "sum over 5 minutes"
+    },
+    {
+      "name": "HTTPCode_ELB_5XX_Count",
+      "value": 40,
+      "unit": "Count",
+      "timestamp": "2026-12-04T09:50:00Z",
+      "threshold": 20,
+      "note": "sum over 5 minutes"
+    },
+    {
+      "name": "HealthyHostCount",
+      "value": 1,
+      "unit": "Count",
+      "timestamp": "2026-12-04T09:51:00Z",
+      "threshold": 3,
+      "note": "4 registered targets; lower is worse, alarm when below 3"
+    },
+    {
+      "name": "TargetResponseTime",
+      "value": 8.4,
+      "unit": "Seconds",
+      "timestamp": "2026-12-04T09:50:00Z",
+      "threshold": 2
+    },
+    {
+      "name": "CPUUtilization",
+      "value": 91,
+      "unit": "Percent",
+      "timestamp": "2026-12-04T09:50:00Z",
+      "threshold": 80,
+      "note": "ECS service average"
+    }
+  ],
+  "logs": [
+    {
+      "timestamp": "2026-12-04T09:40:05Z",
+      "level": "INFO",
+      "source": "ecs",
+      "message": "Deployed billing-api:4.8.1 with JAVA_TOOL_OPTIONS=-Xmx512m"
+    },
+    {
+      "timestamp": "2026-12-04T09:46:12Z",
+      "level": "WARN",
+      "source": "billing-api",
+      "message": "GC overhead limit approaching, heap 498/512 MB"
+    },
+    {
+      "timestamp": "2026-12-04T09:47:03Z",
+      "level": "ERROR",
+      "source": "billing-api",
+      "message": "java.lang.OutOfMemoryError: Java heap space at PdfRenderer.render"
+    },
+    {
+      "timestamp": "2026-12-04T09:48:11Z",
+      "level": "ERROR",
+      "source": "billing-api",
+      "message": "java.lang.OutOfMemoryError: Java heap space at PdfRenderer.render"
+    },
+    {
+      "timestamp": "2026-12-04T09:48:44Z",
+      "level": "ERROR",
+      "source": "billing-api",
+      "message": "java.lang.OutOfMemoryError: Java heap space at PdfRenderer.render"
+    },
+    {
+      "timestamp": "2026-12-04T09:49:02Z",
+      "level": "ERROR",
+      "source": "alb",
+      "message": "target 10.0.2.14 health check failed: connection reset"
+    },
+    {
+      "timestamp": "2026-12-04T09:49:19Z",
+      "level": "ERROR",
+      "source": "alb",
+      "message": "target 10.0.2.18 health check failed: context deadline exceeded"
+    },
+    {
+      "timestamp": "2026-12-04T09:50:07Z",
+      "level": "ERROR",
+      "source": "alb",
+      "message": "forwarded 502 to client GET /v1/invoices/8841 request_id=c91e"
+    },
+    {
+      "timestamp": "2026-12-04T09:50:33Z",
+      "level": "ERROR",
+      "source": "billing-api",
+      "message": "java.lang.OutOfMemoryError: Java heap space at PdfRenderer.render"
+    },
+    {
+      "timestamp": "2026-12-04T09:51:02Z",
+      "level": "WARN",
+      "source": "ecs",
+      "message": "service billing-api stopped task in us-east-1a because the target health check failed"
+    }
+  ]
+}

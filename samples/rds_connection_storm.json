@@ -1,0 +1,114 @@
+{
+  "id": "INC-2026-1204-014",
+  "title": "checkout-api cannot open new PostgreSQL connections",
+  "service": "checkout-api",
+  "environment": "prod",
+  "region": "us-east-1",
+  "severity": "SEV-2",
+  "opened_at": "2026-12-04T14:12:03Z",
+  "alert": {
+    "name": "RDS connection saturation",
+    "source": "CloudWatch alarm checkout-db-connections",
+    "summary": "DatabaseConnections on checkout-db is 198. The alarm fires at 180. max_connections on this instance is 200."
+  },
+  "recent_change": "At 14:02 UTC, ECS service checkout-api deployed image 2.14.3 (task definition checkout-api:58). DB_POOL_SIZE changed from 10 to 40. Desired count is 6 tasks.",
+  "notes": "The read replica is not on the application path. The application user is checkout_app and is not a superuser. Instance class is db.m6g.large. No failover event in the last hour.",
+  "metrics": [
+    {
+      "name": "DatabaseConnections",
+      "value": 198,
+      "unit": "Count",
+      "timestamp": "2026-12-04T14:11:00Z",
+      "threshold": 180,
+      "note": "max_connections is 200"
+    },
+    {
+      "name": "CPUUtilization",
+      "value": 22,
+      "unit": "Percent",
+      "timestamp": "2026-12-04T14:11:00Z",
+      "threshold": 80
+    },
+    {
+      "name": "FreeableMemory",
+      "value": 2254857830,
+      "unit": "Bytes",
+      "timestamp": "2026-12-04T14:11:00Z",
+      "note": "about 2.1 GiB free of 8 GiB"
+    },
+    {
+      "name": "WriteLatency",
+      "value": 0.001,
+      "unit": "Seconds",
+      "timestamp": "2026-12-04T14:11:00Z"
+    }
+  ],
+  "logs": [
+    {
+      "timestamp": "2026-12-04T14:02:11Z",
+      "level": "INFO",
+      "source": "ecs",
+      "message": "Deployed checkout-api:2.14.3 task definition checkout-api:58 DB_POOL_SIZE=40 desired count 6"
+    },
+    {
+      "timestamp": "2026-12-04T14:06:02Z",
+      "level": "WARN",
+      "source": "checkout-api",
+      "message": "pool checkout_app waited 1.2s for a connection (active=40, max=40) host=10.0.4.21"
+    },
+    {
+      "timestamp": "2026-12-04T14:08:11Z",
+      "level": "ERROR",
+      "source": "checkout-api",
+      "message": "sqlalchemy.exc.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections"
+    },
+    {
+      "timestamp": "2026-12-04T14:08:40Z",
+      "level": "ERROR",
+      "source": "checkout-api",
+      "message": "sqlalchemy.exc.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections"
+    },
+    {
+      "timestamp": "2026-12-04T14:09:05Z",
+      "level": "ERROR",
+      "source": "checkout-api",
+      "message": "sqlalchemy.exc.OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections"
+    },
+    {
+      "timestamp": "2026-12-04T14:09:18Z",
+      "level": "ERROR",
+      "source": "rds-log",
+      "message": "FATAL: remaining connection slots are reserved for non-replication superuser connections"
+    },
+    {
+      "timestamp": "2026-12-04T14:10:02Z",
+      "level": "ERROR",
+      "source": "checkout-api",
+      "message": "psycopg.OperationalError: connection failed: FATAL: remaining connection slots are reserved for non-replication superuser connections"
+    },
+    {
+      "timestamp": "2026-12-04T14:10:44Z",
+      "level": "WARN",
+      "source": "checkout-api",
+      "message": "healthcheck /ready returned 503 after 2.0s: database"
+    },
+    {
+      "timestamp": "2026-12-04T14:11:12Z",
+      "level": "ERROR",
+      "source": "checkout-api",
+      "message": "request_id=9f2c POST /v1/checkout 500: could not obtain connection within 3.0s"
+    },
+    {
+      "timestamp": "2026-12-04T14:11:40Z",
+      "level": "ERROR",
+      "source": "checkout-api",
+      "message": "request_id=a11b POST /v1/checkout 500: could not obtain connection within 3.0s"
+    },
+    {
+      "timestamp": "2026-12-04T14:12:01Z",
+      "level": "ERROR",
+      "source": "alb",
+      "message": "target 10.0.4.21:8080 response 500 for POST /v1/checkout"
+    }
+  ]
+}

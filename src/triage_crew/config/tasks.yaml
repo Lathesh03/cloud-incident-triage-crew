@@ -1,0 +1,72 @@
+log_analysis:
+  description: >
+    Task key: log_analysis.
+    Read this incident and write the log analysis section of an on-call
+    report. A log_parser digest is included below. It was produced by the
+    log_parser tool. Call log_parser yourself on the raw log text if you
+    need to check a count. Do not invent lines that are not in the brief.
+    Quote timestamps. Separate errors from warnings.
+    Incident:
+    {incident_brief}
+    log_parser digest:
+    {log_digest}
+  expected_output: >
+    Markdown with a short timeline, the error and warning counts, and the
+    repeated messages worth a human's attention. No root-cause ranking yet.
+  agent: log_analyst
+
+root_cause:
+  description: >
+    Task key: root_cause.
+    Using the log analysis and the same incident, rank the likely causes.
+    Give two or three causes. Put the best-supported one first. For each,
+    cite a log line, a metric, or the recent change. Say what would make
+    you discard that cause. Do not recommend commands in this section.
+    Incident:
+    {incident_brief}
+    log_parser digest:
+    {log_digest}
+  expected_output: >
+    A ranked Markdown list of likely causes. Each item has an evidence
+    sentence and a reason it might be wrong.
+  agent: root_cause_investigator
+  context:
+    - log_analysis
+
+remediation:
+  description: >
+    Task key: remediation.
+    Write the remediation section. Include concrete AWS CLI or Bash
+    commands a person could run to confirm the leading cause and to
+    start the fix. Every command is a suggestion only. Say plainly that
+    nothing was executed. Do not make a reboot, a failover, or a delete
+    of data directories the first step unless the evidence says the
+    instance is down or the volume is the wrong one. Name the rollback
+    or the reversible step when a recent change is in the brief.
+    Incident:
+    {incident_brief}
+  expected_output: >
+    Markdown runbook steps. Each command sits in a fenced bash block and
+    is labeled as a suggestion that was not executed.
+  agent: remediation_planner
+  context:
+    - log_analysis
+    - root_cause
+
+stakeholder_update:
+  description: >
+    Task key: stakeholder_update.
+    Write the customer-facing status update. The reader is not an
+    engineer. Cover impact, what is known, what happens next, and when
+    the next update is due. Do not paste commands. Do not claim the
+    incident is resolved unless the evidence says service has recovered.
+    Incident:
+    {incident_brief}
+  expected_output: >
+    A plain-English Markdown status update of a few short paragraphs,
+    suitable to paste into a status channel.
+  agent: customer_communicator
+  context:
+    - log_analysis
+    - root_cause
+    - remediation

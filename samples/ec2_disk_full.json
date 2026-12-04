@@ -1,0 +1,91 @@
+{
+  "id": "INC-2026-1204-033",
+  "title": "journal-shipper host root volume is full",
+  "service": "journal-shipper",
+  "environment": "prod",
+  "region": "us-west-2",
+  "severity": "SEV-3",
+  "opened_at": "2026-12-04T16:22:41Z",
+  "alert": {
+    "name": "Disk used percent",
+    "source": "CloudWatch alarm journal-shipper-disk",
+    "summary": "disk_used_percent on i-0ab12cd34ef567890 is 100. The alarm fires at 95. The host status check is still passing."
+  },
+  "recent_change": "No deploy today. Debug logging on journal-shipper was left on after yesterday 18:00 UTC.",
+  "notes": "Root volume is 40 GiB gp3. Inode use is 41 percent. CPU is low. The instance status check is ok, so this is not currently a failed status check.",
+  "metrics": [
+    {
+      "name": "disk_used_percent",
+      "value": 100,
+      "unit": "Percent",
+      "timestamp": "2026-12-04T16:22:00Z",
+      "threshold": 95,
+      "note": "root volume"
+    },
+    {
+      "name": "disk_inodes_used_percent",
+      "value": 41,
+      "unit": "Percent",
+      "timestamp": "2026-12-04T16:22:00Z",
+      "threshold": 90
+    },
+    {
+      "name": "CPUUtilization",
+      "value": 12,
+      "unit": "Percent",
+      "timestamp": "2026-12-04T16:22:00Z",
+      "threshold": 80
+    },
+    {
+      "name": "StatusCheckFailed",
+      "value": 0,
+      "unit": "Count",
+      "timestamp": "2026-12-04T16:22:00Z",
+      "threshold": 1
+    }
+  ],
+  "logs": [
+    {
+      "timestamp": "2026-12-04T16:10:14Z",
+      "level": "ERROR",
+      "source": "journal-shipper",
+      "message": "write /var/log/shipper/shipper.log: no space left on device"
+    },
+    {
+      "timestamp": "2026-12-04T16:12:01Z",
+      "level": "ERROR",
+      "source": "journald",
+      "message": "Failed to write entry, ignoring: No space left on device"
+    },
+    {
+      "timestamp": "2026-12-04T16:14:22Z",
+      "level": "ERROR",
+      "source": "docker",
+      "message": "error writing json log to /var/lib/docker/containers/ab12/json.log: no space left on device"
+    },
+    {
+      "timestamp": "2026-12-04T16:16:40Z",
+      "level": "ERROR",
+      "source": "journal-shipper",
+      "message": "spool flush failed: no space left on device"
+    },
+    {
+      "timestamp": "2026-12-04T16:18:05Z",
+      "level": "ERROR",
+      "source": "journal-shipper",
+      "message": "health /healthz 500 cannot write spool: no space left on device"
+    },
+    {
+      "timestamp": "2026-12-04T16:20:11Z",
+      "level": "WARN",
+      "source": "sshd",
+      "message": "session accepted but shell history write failed: no space left on device"
+    },
+    {
+      "timestamp": "2026-12-04T16:22:09Z",
+      "level": "ERROR",
+      "source": "cloudwatch-agent",
+      "message": "failed to publish log batch: no space left on device"
+    }
+  ]
+}
